@@ -37,7 +37,7 @@ public static void main(String[] args) {
                 case "5":
                     printDigitalMessagesOnly();
                     break;
-                case "6": // האופציה הנוספת לבחירתנו
+                case "6": 
                     printAllPreviews();
                     break;
                 case "7":
@@ -197,7 +197,6 @@ public static void main(String[] args) {
                             pn = scanner.nextLine().trim();
 
                             try {
-                                // validate phone number using the same logic as setPhoneNumber
                                 if (pn == null || pn.isEmpty()) {
                                     throw new SMSFormatException("Phone number cannot be empty for SMS.");
                                 }
@@ -205,8 +204,8 @@ public static void main(String[] args) {
                                 if (digits.length() < 10) {
                                     throw new SMSFormatException("Phone number seems invalid: " + pn);
                                 }
-                                pn = digits; // cleaned-up number
-                                break; // valid phone number, exit loop
+                                pn = digits; 
+                                break; 
                             } catch (SMSFormatException e) {
                                 System.out.println("Invalid phone number: " + e.getMessage());
                                 System.out.println("Please enter a valid phone number (at least 10 digits).");
@@ -267,7 +266,6 @@ private static void countMessagesContainingWords() {
         return;
     }
 
-    // Split input and convert to lowercase
     String[] parts = line.split(",");
     ArrayList<String> keywords = new ArrayList<>();
     for (String p : parts) {
@@ -277,7 +275,6 @@ private static void countMessagesContainingWords() {
         }
     }
 
-    // Count messages containing at least one keyword
     int count = 0;
     for (Message m : messages) {
         if (m.find(keywords)) {

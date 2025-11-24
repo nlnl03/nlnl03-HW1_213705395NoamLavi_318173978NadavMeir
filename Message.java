@@ -66,9 +66,9 @@ public abstract class Message {
     }
 
     public boolean find(ArrayList<String> keywords) {
-        String lowerContent = content.toLowerCase(); // convert message content to lowercase
+        String lowerContent = content.toLowerCase(); 
         for (String keyword : keywords) {
-            if (lowerContent.contains(keyword.toLowerCase())) { // compare lowercase
+            if (lowerContent.contains(keyword.toLowerCase())) { 
                 return true;
             }
         }

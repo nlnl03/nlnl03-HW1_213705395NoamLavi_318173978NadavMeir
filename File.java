@@ -31,4 +31,20 @@ public final class File {
         return "File Name: " + fileName + "\nFile Type: " + fileType;
     }
 
+<<<<<<< HEAD
+=======
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof File)) return false;
+        File file = (File) obj;
+        return fileName.equalsIgnoreCase(file.fileName) &&
+        fileType.equalsIgnoreCase(file.fileType);
+    }
+
+    // @Override
+    // public int hashCode() {
+    //     return fileName.toLowerCase().hashCode() + fileType.toLowerCase().hashCode();
+    // }
+>>>>>>> a048bb1b9b41beac1e73451e662fcab666459781
 }

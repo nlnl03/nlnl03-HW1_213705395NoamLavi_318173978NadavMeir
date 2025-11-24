@@ -1,47 +1,43 @@
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
-enum PriorityType
-{
-    REGULAR,
-    URGENT,
-    CRITICAL
-}
-public class BoardMessage extends Message
+enum PriorityType {REGULAR, URGENT, CRITICAL}
+
+public final class BoardMessage extends Message
 {
     private PriorityType priority;
-    private Date expirationDate;
-    
-    //get set
+    private LocalDate expirationDate;
+        
     public PriorityType getPriority() {
         return priority;
     }
-    public void setPriority(PriorityType priority) {
+    public void setPriority(PriorityType priority) throws IllegalArgumentException {
         if (priority == null) {
             throw new IllegalArgumentException("Priority cannot be null");
         }
+        this.priority = priority;
     }
-    public Date getExpirationDate() {
+
+    public LocalDate getExpirationDate() {
         return expirationDate;
     }
-    public void setExpirationDate(Date expirationDate) {
-        if (expirationDate == null) {
-            throw new IllegalArgumentException("Expiration date cannot be null");
-        }
-        Date now = new Date();
-        if (expirationDate.before(now)) {
-            throw new IllegalArgumentException("Expiration date cannot be in the past");
-        }
-        this.expirationDate = new Date(expirationDate.getTime());
-    }
-    //
 
-    public BoardMessage(String sender, String recipient, String content, Date sendDate, PriorityType priority, Date expirationDate) {
+    public void setExpirationDate(LocalDate expirationDate) throws IllegalArgumentException {
+        if (expirationDate == null) {
+            throw new IllegalArgumentException("Expiration date cannot be null.");
+        }
+        this.expirationDate = expirationDate;
+    }
+    
+
+    public BoardMessage(String sender, String recipient, String content, LocalDateTime sendDate, PriorityType priority, LocalDate expirationDate) {
         super(sender, recipient, content, sendDate); 
         setPriority(priority);
         setExpirationDate(expirationDate);
     }
-    public BoardMessage(String sender, String recipient, String content, Date expirationDate){
-        this(sender, recipient, content, new Date(), PriorityType.REGULAR, expirationDate);
+    public BoardMessage(String sender, String recipient, String content, LocalDate expirationDate){
+        this(sender, recipient, content, LocalDateTime.now(), PriorityType.REGULAR, expirationDate);
     }
 
     @Override
@@ -50,21 +46,15 @@ public class BoardMessage extends Message
     }
 
     public long daysUntilExpiration() {
-        if (this.expirationDate == null) {
+        if (expirationDate == null) {
             return -1;
         }
-        long millisPerDay = 24L * 60L * 60L * 1000L;
-        long diff = this.expirationDate.getTime() - new Date().getTime();
-        return diff / millisPerDay;
+        return ChronoUnit.DAYS.between(LocalDate.now(), expirationDate);
     }
 
-    public String generatePreview() {
-        String senderName = (this.sender == null) ? "" : this.sender;
-        String contentStr = (this.content == null) ? "" : this.content.trim();
-        int maxLen = 15;
-        String shortened = contentStr.length() > maxLen ? contentStr.substring(0, maxLen) + "..." : contentStr;
-        String tag = (this instanceof BoardMessage) ? "Board" : "Message";
-        return "[" + tag + "] " + senderName + ": " + shortened;
+  @Override public String generatePreview() {
+        String author = sender;
+        String previewContent = content.length() <= 15 ? content : content.substring(0, 15) + "...";
+        return "[Board] " + author + ": " + previewContent;
     }
-
 }

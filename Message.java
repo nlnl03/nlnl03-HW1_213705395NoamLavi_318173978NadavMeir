@@ -1,8 +1,5 @@
 
-<<<<<<< HEAD
 import java.time.LocalDateTime;
-=======
->>>>>>> a048bb1b9b41beac1e73451e662fcab666459781
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
@@ -65,14 +62,7 @@ public abstract class Message {
     @Override
     public String toString() {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-<<<<<<< HEAD
         return "Message{sender='" + sender + "', recipient='" + recipient + "', sendDate=" + sendDate.format(fmt) + ", content='" + content + "'}";
-=======
-        String formattedDate = (sendDate == null)
-            ? "null"
-            : sendDate.toInstant().atZone(java.time.ZoneId.systemDefault()).format(fmt);
-        return "Message{sender='" + sender + "', recipient='" + recipient + "', sendDate=" + formattedDate + ", content='" + content + "'}";
->>>>>>> a048bb1b9b41beac1e73451e662fcab666459781
     }
 
     public boolean find(ArrayList<String> keywords) {

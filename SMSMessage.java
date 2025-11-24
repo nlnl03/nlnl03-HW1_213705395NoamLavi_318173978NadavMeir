@@ -21,7 +21,7 @@ public class SMSMessage extends Message implements IDigital {
             throw new SMSFormatException("Phone number cannot be empty for SMS.");
         }
         String digits = phoneNumber.trim().replaceAll("[^0-9]", "");
-        if (digits.length() < 10) {
+        if (digits.length() != 10) {
             throw new SMSFormatException("Phone number seems invalid: " + phoneNumber);
         }
         this.phoneNumber = digits;

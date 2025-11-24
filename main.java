@@ -1,6 +1,10 @@
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.Scanner;
 import java.io.File;
@@ -36,11 +40,12 @@ public static void main(String[] args) {
                 case "6": // האופציה הנוספת לבחירתנו
                     printAllPreviews();
                     break;
-                case "0":
+                case "7":
                     exit = true;
                     break;
                 default:
-                    System.out.println("⚠ בחירה לא תקינה");
+                    System.out.println("Invalid choice. Please try again.");
+                    System.out.println();
             }
         }
 
@@ -113,18 +118,43 @@ public static void main(String[] args) {
                         String br = scanner.nextLine();
                         System.out.print("Content: ");
                         String bc = scanner.nextLine();
-                        System.out.print("תאריך תפוגה (yyyy-mm-dd): ");
-                        String expStr = scanner.nextLine();
-                        LocalDate expDate = LocalDate.parse(expStr);
-                        System.out.print("Priority (REGULAR/URGENT/NOTIFICATION) or press Enter: ");
-                        String p = scanner.nextLine().trim();
-                        PriorityType pr = PriorityType.REGULAR;
-                        if (!p.isEmpty()) {
-                            pr = PriorityType.valueOf(p.toUpperCase());
+                        System.out.print("Expiration date (dd-MM-yy): ");
+                        String bcexp = scanner.nextLine().trim();
+
+                        DateTimeFormatter formatter = new DateTimeFormatterBuilder()
+                                .appendPattern("dd-MM-")
+                                .appendValueReduced(ChronoField.YEAR, 2, 2, 1900)
+                                .toFormatter();
+
+                        LocalDate expirationDate = null;
+                        try {
+                            expirationDate = LocalDate.parse(bcexp, formatter);
+                        } catch (DateTimeParseException e) {
+                            System.out.println("Invalid date format. Please use dd-MM-yy (e.g., 12-11-99).");
+                            break;  
                         }
-                        BoardMessage bm = new BoardMessage(bs, br, bc, LocalDateTime.now(), pr,expDate);
+                        PriorityType pr = PriorityType.REGULAR; 
+
+                        while (true) {
+                            System.out.print("Priority (REGULAR/URGENT/NOTIFICATION) or press Enter for default: ");
+                            String p = scanner.nextLine().trim();
+
+                            if (p.isEmpty()) {
+                                pr = PriorityType.REGULAR;  
+                                break;
+                            }
+
+                            try {
+                                pr = PriorityType.valueOf(p.toUpperCase());
+                                break;  
+                            } catch (IllegalArgumentException e) {
+                                System.out.println("Invalid priority. Please enter REGULAR, URGENT, or NOTIFICATION.");
+                            }
+                        }
+
+                        BoardMessage bm = new BoardMessage(bs, br, bc, LocalDateTime.now(), pr, expirationDate);
                         messages.add(bm);
-                        System.out.println("Board message added.");
+                        System.out.println("Board message added.");     
                         break;
                     case "2":
                         System.out.print("Sender: ");
@@ -136,7 +166,7 @@ public static void main(String[] args) {
                         System.out.print("Content: ");
                         String ec = scanner.nextLine();
                         EmailMessage em = new EmailMessage(es, er, ec, LocalDateTime.now(), subj, new ArrayList<>());
-                        // optionally add attachments
+
                         System.out.print("Add attachment? (y/n): ");
                         String aa = scanner.nextLine().trim();
                         while (aa.equalsIgnoreCase("y")) {
@@ -155,13 +185,34 @@ public static void main(String[] args) {
                         messages.add(em);
                         System.out.println("Email message added.");
                         break;
-                    case "3":
+                     case "3":
                         System.out.print("Sender: ");
                         String ss = scanner.nextLine();
                         System.out.print("Recipient: ");
                         String sr = scanner.nextLine();
-                        System.out.print("Phone number for SMS: ");
-                        String pn = scanner.nextLine();
+                        
+                        String pn;
+                        while (true) {
+                            System.out.print("Phone number for SMS: ");
+                            pn = scanner.nextLine().trim();
+
+                            try {
+                                // validate phone number using the same logic as setPhoneNumber
+                                if (pn == null || pn.isEmpty()) {
+                                    throw new SMSFormatException("Phone number cannot be empty for SMS.");
+                                }
+                                String digits = pn.replaceAll("[^0-9]", "");
+                                if (digits.length() < 10) {
+                                    throw new SMSFormatException("Phone number seems invalid: " + pn);
+                                }
+                                pn = digits; // cleaned-up number
+                                break; // valid phone number, exit loop
+                            } catch (SMSFormatException e) {
+                                System.out.println("Invalid phone number: " + e.getMessage());
+                                System.out.println("Please enter a valid phone number (at least 10 digits).");
+                            }
+                        }
+
                         System.out.print("Content: ");
                         String sc = scanner.nextLine();
                         SMSMessage sm = new SMSMessage(ss, sc, LocalDateTime.now(), sr, pn);
@@ -203,23 +254,39 @@ public static void main(String[] args) {
         System.out.println("\n--- All messages (" + messages.size() + ") ---");
         for (int i = 0; i < messages.size(); i++) {
             System.out.println("[" + i + "] " + messages.get(i).toString());
+            System.out.println();
         }
     }
 
-    private static void countMessagesContainingWords() {
-        System.out.print("Enter comma-separated words to search for: ");
-        String line = scanner.nextLine();
-        String[] parts = line.split(",");
-        ArrayList<String> words = new ArrayList<>();
-        for (String p : parts) {
-            if (!p.trim().isEmpty()) words.add(p.trim());
-        }
-        int count = 0;
-        for (Message m : messages) {
-            if (m.find(words)) count++;
-        }
-        System.out.println("Messages containing at least one of the words: " + count);
+private static void countMessagesContainingWords() {
+    System.out.print("Enter comma-separated words to search for: ");
+    String line = scanner.nextLine().trim();
+
+    if (line.isEmpty()) {
+        System.out.println("No words entered. Returning to menu.");
+        return;
     }
+
+    // Split input and convert to lowercase
+    String[] parts = line.split(",");
+    ArrayList<String> keywords = new ArrayList<>();
+    for (String p : parts) {
+        String word = p.trim();
+        if (!word.isEmpty()) {
+            keywords.add(word.toLowerCase());
+        }
+    }
+
+    // Count messages containing at least one keyword
+    int count = 0;
+    for (Message m : messages) {
+        if (m.find(keywords)) {
+            count++;
+        }
+    }
+
+    System.out.println("Messages containing at least one of the words: " + count);
+}
 
     private static void printDigitalMessagesOnly() {
         System.out.println("\n--- Digital messages only ---");

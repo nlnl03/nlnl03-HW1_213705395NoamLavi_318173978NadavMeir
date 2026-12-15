@@ -65,4 +65,4 @@ java Main
 ## Authors
 
 **Noam Lavi** · [GitHub](https://github.com/nlnl03)
-**Nadav Meir**
+**Nadav Meir** · [GitHub](https://github.com/nadavxmeir)
